@@ -281,6 +281,15 @@ impl TyCustomImpl for TyUser {
         self.base.bin_op(bin_op, rhs, ctx)
     }
 
+    fn rbin_op(
+        &self,
+        bin_op: TypingBinOp,
+        lhs: &TyBasic,
+        ctx: &TypingOracleCtx,
+    ) -> Result<Ty, TypingNoContextOrInternalError> {
+        self.base.rbin_op(bin_op, lhs, ctx)
+    }
+
     fn as_callable(&self) -> Option<TyCallable> {
         if self.base.is_callable() {
             Some(TyCallable::any())
@@ -429,6 +438,14 @@ mod tests {
     impl<'v> StarlarkValue<'v> for Fruit {
         fn get_type_starlark_repr() -> Ty {
             Ty::starlark_value::<Fruit>()
+        }
+
+        fn add(_this: &Self, _other: Value<'v>, _heap: Heap<'v>) -> Option<crate::Result<Value<'v>>> {
+            unreachable!("not needed in tests, but typechecker requires it")
+        }
+
+        fn rdiv(_this: &Self, _lhs: Value<'v>, _heap: Heap<'v>) -> Option<crate::Result<Value<'v>>> {
+            unreachable!("not needed in tests, but typechecker requires it")
         }
     }
 
@@ -600,6 +617,32 @@ def test() -> str:
     return mk_coin() + mk_coin()
 "#,
             "Expected type `str` but got `Coin`",
+        );
+    }
+
+    #[test]
+    fn test_ty_user_delegates_bin_ops_to_base_starlark_value() {
+        let mut a = Assert::new();
+        a.globals_add(globals);
+        a.pass(
+            r#"
+Apple = fruit("apple")
+
+def add_apples(x: Apple, y: Apple):
+    return x + y
+
+def divide_by_apple(x: Apple):
+    return 1 / x
+"#,
+        );
+        a.fail(
+            r#"
+Apple = fruit("apple")
+
+def shift_apple(x: Apple, y: Apple):
+    return x << y
+"#,
+            "Binary operator",
         );
     }
 }

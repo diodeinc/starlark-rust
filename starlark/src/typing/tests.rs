@@ -123,8 +123,8 @@ impl<'v> StarlarkValue<'v> for EveryOperator {
         Ok(other)
     }
 
-    fn div(_this: &Self, other: Value<'v>, _heap: Heap<'v>) -> crate::Result<Value<'v>> {
-        Ok(other)
+    fn div(_this: &Self, other: Value<'v>, _heap: Heap<'v>) -> Option<crate::Result<Value<'v>>> {
+        Some(Ok(other))
     }
 
     fn percent(_this: &Self, other: Value<'v>, _heap: Heap<'v>) -> crate::Result<Value<'v>> {

@@ -394,6 +394,12 @@ impl TyStarlarkValue {
         rhs: &TyBasic,
         oracle: &TypingOracleCtx,
     ) -> Result<Ty, TypingNoContextOrInternalError> {
+        if matches!(rhs, TyBasic::Any)
+            && (self.is_int() || self == Self::float())
+            && matches!(op, TypingBinOp::Div)
+        {
+            return Ok(Ty::any());
+        }
         oracle.operator_result((self.vtable.vtable.bin_op_signatures)(op), rhs)
     }
 

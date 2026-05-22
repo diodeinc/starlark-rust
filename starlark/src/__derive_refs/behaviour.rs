@@ -199,6 +199,8 @@ typed_operators_or_none! {
     radd => typed_radd;
     mul => typed_mul;
     rmul => typed_rmul;
+    div => typed_div;
+    rdiv => typed_rdiv;
 }
 
 /// The operators that are an error for a value they do not take. For each, the trait's method
@@ -248,7 +250,6 @@ macro_rules! typed_operators {
 
 typed_operators! {
     sub, "-" => typed_sub, sub_unsupported;
-    div, "/" => typed_div, div_unsupported;
     percent, "%" => typed_percent, percent_unsupported;
     floor_div, "//" => typed_floor_div, floor_div_unsupported;
     bit_and, "&" => typed_bit_and, bit_and_unsupported;

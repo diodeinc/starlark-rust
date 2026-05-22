@@ -336,10 +336,13 @@ impl<'v> StarlarkType<'v> for IntView<'v> {
         )
     }
 
-    fn div(this: Self, other: Value<'v>, heap: Heap<'v>) -> crate::Result<Value<'v>> {
+    fn div(this: Self, other: Value<'v>, heap: Heap<'v>) -> Option<crate::Result<Value<'v>>> {
         match other.unpack_num() {
-            Some(other) => Ok(heap.alloc(this.num().div(other)?).to_value()),
-            None => ValueError::unsupported_with(&this, "/", other),
+            Some(other) => match this.num().div(other) {
+                Ok(result) => Some(Ok(heap.alloc(result).to_value())),
+                Err(e) => Some(Err(e.into())),
+            },
+            None => None,
         }
     }
 

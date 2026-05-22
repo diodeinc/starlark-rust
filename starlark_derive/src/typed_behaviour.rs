@@ -84,8 +84,8 @@ impl Method {
             "equals" => Shape::Equals,
             "compare" => Shape::Compare,
             "write_hash" => Shape::WriteHash,
-            "add" | "radd" | "mul" | "rmul" => Shape::OperatorOrNone,
-            "sub" | "div" | "floor_div" | "percent" | "bit_and" | "bit_or" | "bit_xor"
+            "add" | "radd" | "mul" | "rmul" | "div" | "rdiv" => Shape::OperatorOrNone,
+            "sub" | "floor_div" | "percent" | "bit_and" | "bit_or" | "bit_xor"
             | "left_shift" | "right_shift" => Shape::Operator,
             "plus" | "minus" | "bit_not" => Shape::UnaryOperator,
             "at" => Shape::At,

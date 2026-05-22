@@ -43,7 +43,6 @@ use crate::__derive_refs::behaviour::bit_and_unsupported;
 use crate::__derive_refs::behaviour::bit_or_unsupported;
 use crate::__derive_refs::behaviour::bit_xor_unsupported;
 use crate::__derive_refs::behaviour::compare_unsupported;
-use crate::__derive_refs::behaviour::div_unsupported;
 use crate::__derive_refs::behaviour::floor_div_unsupported;
 use crate::__derive_refs::behaviour::left_shift_unsupported;
 use crate::__derive_refs::behaviour::percent_unsupported;
@@ -933,7 +932,17 @@ pub trait StarlarkType<'v>:
         None
     }
 
+    /// Called on `rhs` of `lhs / rhs` when `lhs.div` returns `None`.
+    ///
+    /// In a `#[starlark_value]` block it is written with its types, as [`add`](Self::add) is.
+    fn rdiv(_this: Self::Get, lhs: Value<'v>, heap: Heap<'v>) -> Option<crate::Result<Value<'v>>> {
+        let _ignore = (lhs, heap);
+        None
+    }
+
     /// Divide the current value by `other`. Always results in a float value.
+    ///
+    /// When this function returns `None`, starlark-rust calls `rhs.rdiv(lhs)`.
     ///
     /// # Examples
     ///
@@ -945,8 +954,8 @@ pub trait StarlarkType<'v>:
     /// ```
     ///
     /// In a `#[starlark_value]` block it is written with its types, as [`add`](Self::add) is.
-    fn div(_this: Self::Get, other: Value<'v>, _heap: Heap<'v>) -> crate::Result<Value<'v>> {
-        div_unsupported::<Self>(other)
+    fn div(_this: Self::Get, _rhs: Value<'v>, _heap: Heap<'v>) -> Option<crate::Result<Value<'v>>> {
+        None
     }
 
     /// Apply the percent operator between the current value and `other`. Usually used on
@@ -1077,7 +1086,7 @@ pub trait StarlarkType<'v>:
     }
 
     /// The typing of `lhs op this` for the operators with a reflected method (`radd`,
-    /// `rmul`), as [`bin_op_signatures`](Self::bin_op_signatures); the operand is `lhs`.
+    /// `rmul`, `rdiv`), as [`bin_op_signatures`](Self::bin_op_signatures); the operand is `lhs`.
     fn rbin_op_signatures(_op: TypingBinOp) -> Vec<OperatorSignature> {
         Vec::new()
     }
