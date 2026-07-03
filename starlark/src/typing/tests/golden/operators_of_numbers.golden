@@ -97,9 +97,9 @@ error: Binary operator `in` is not available on the types `int` and `int`
 Types:
 int_add_int: int
 int_add_float: float
-int_add_any: float | int
+int_add_any: typing.Any
 float_add_int: float
-float_add_any: float
+float_add_any: typing.Any
 int_div_int: float
 int_floor_div_float: float
 int_percent_int: int

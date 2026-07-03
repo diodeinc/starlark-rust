@@ -396,7 +396,15 @@ impl TyStarlarkValue {
     ) -> Result<Ty, TypingNoContextOrInternalError> {
         if matches!(rhs, TyBasic::Any)
             && (self.is_int() || self == Self::float())
-            && matches!(op, TypingBinOp::Div)
+            && matches!(
+                op,
+                TypingBinOp::Add
+                    | TypingBinOp::Sub
+                    | TypingBinOp::Mul
+                    | TypingBinOp::Div
+                    | TypingBinOp::FloorDiv
+                    | TypingBinOp::Percent
+            )
         {
             return Ok(Ty::any());
         }
